@@ -1,5 +1,5 @@
 {
-  "version": 30,
+  "version": 31,
   "regions": [
     {
       "id": "africa-algeria",
@@ -7237,7 +7237,7 @@
       "id": "asia-indonesia-java-map",
       "name": "Java (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/java.map",
-      "bytes": 917686215,
+      "bytes": 922254804,
       "bbox": [
         -9.5412,
         104.1394,
@@ -7249,7 +7249,7 @@
       "id": "asia-indonesia-kalimantan-map",
       "name": "Kalimantan (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/kalimantan.map",
-      "bytes": 167019691,
+      "bytes": 167540893,
       "bbox": [
         -5.5996,
         104.9606,
@@ -7261,7 +7261,7 @@
       "id": "asia-indonesia-maluku-map",
       "name": "Maluku (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/maluku.map",
-      "bytes": 52244896,
+      "bytes": 52560171,
       "bbox": [
         -9.5249,
         123.8928,
@@ -7273,7 +7273,7 @@
       "id": "asia-indonesia-nusa-tenggara-map",
       "name": "Nusa-Tenggara (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/nusa-tenggara.map",
-      "bytes": 180086264,
+      "bytes": 183861200,
       "bbox": [
         -11.663,
         114.4089,
@@ -7285,7 +7285,7 @@
       "id": "asia-indonesia-papua-map",
       "name": "Papua (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/papua.map",
-      "bytes": 59161002,
+      "bytes": 61783960,
       "bbox": [
         -9.4951,
         128.2819,
@@ -7297,7 +7297,7 @@
       "id": "asia-indonesia-sulawesi-map",
       "name": "Sulawesi (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/sulawesi.map",
-      "bytes": 179706190,
+      "bytes": 180789489,
       "bbox": [
         -8.0212,
         116.2518,
@@ -7309,7 +7309,7 @@
       "id": "asia-indonesia-sumatra-map",
       "name": "Sumatra (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/indonesia/sumatra.map",
-      "bytes": 309546451,
+      "bytes": 310316321,
       "bbox": [
         -7.1772,
         92.417,
@@ -7729,7 +7729,7 @@
       "id": "australia-oceania-cook-islands-map",
       "name": "Cook Islands (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/cook-islands.map",
-      "bytes": 34324523,
+      "bytes": 34382963,
       "bbox": [
         -25.2887,
         -168.4661,
@@ -7741,7 +7741,7 @@
       "id": "australia-oceania-marshall-islands-map",
       "name": "Marshall Islands (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/marshall-islands.map",
-      "bytes": 38005755,
+      "bytes": 40671365,
       "bbox": [
         1.7773,
         156.8453,
@@ -7753,7 +7753,7 @@
       "id": "australia-oceania-micronesia-map",
       "name": "Micronesia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/micronesia.map",
-      "bytes": 54912502,
+      "bytes": 55885838,
       "bbox": [
         -1.1474,
         135.3124,
@@ -7765,7 +7765,7 @@
       "id": "australia-oceania-nauru-map",
       "name": "Nauru (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/nauru.map",
-      "bytes": 4161381,
+      "bytes": 4164505,
       "bbox": [
         -3.7712,
         163.7052,
@@ -7777,7 +7777,7 @@
       "id": "australia-oceania-new-caledonia-map",
       "name": "New Caledonia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/new-caledonia.map",
-      "bytes": 41157996,
+      "bytes": 50693253,
       "bbox": [
         -25.0,
         157.9,
@@ -7789,7 +7789,7 @@
       "id": "australia-oceania-niue-map",
       "name": "Niue (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/niue.map",
-      "bytes": 6480252,
+      "bytes": 6502464,
       "bbox": [
         -22.4735,
         -172.027,
@@ -7801,7 +7801,7 @@
       "id": "australia-oceania-palau-map",
       "name": "Palau (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/palau.map",
-      "bytes": 9318247,
+      "bytes": 9384880,
       "bbox": [
         1.6214,
         129.5088,
@@ -7813,7 +7813,7 @@
       "id": "australia-oceania-papua-new-guinea-map",
       "name": "Papua New Guinea (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/papua-new-guinea.map",
-      "bytes": 107915959,
+      "bytes": 112509433,
       "bbox": [
         -14.7485,
         139.2014,
@@ -7825,7 +7825,7 @@
       "id": "australia-oceania-pitcairn-islands-map",
       "name": "Pitcairn Islands (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/pitcairn-islands.map",
-      "bytes": 23034852,
+      "bytes": 23037485,
       "bbox": [
         -27.664,
         -133.0664,
@@ -7837,7 +7837,7 @@
       "id": "australia-oceania-polynesie-francaise-map",
       "name": "Polynésie française (French Polynesia) (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/polynesie-francaise.map",
-      "bytes": 102640980,
+      "bytes": 103570127,
       "bbox": [
         -31.5411,
         -158.5547,
@@ -7849,7 +7849,7 @@
       "id": "australia-oceania-samoa-map",
       "name": "Samoa (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/samoa.map",
-      "bytes": 5631735,
+      "bytes": 5771284,
       "bbox": [
         -15.8784,
         -174.5114,
@@ -7861,7 +7861,7 @@
       "id": "australia-oceania-solomon-islands-map",
       "name": "Solomon Islands (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/solomon-islands.map",
-      "bytes": 41870344,
+      "bytes": 44754734,
       "bbox": [
         -16.1269,
         154.5856,
@@ -7873,7 +7873,7 @@
       "id": "australia-oceania-tokelau-map",
       "name": "Tokelau (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/tokelau.map",
-      "bytes": 5460697,
+      "bytes": 5463588,
       "bbox": [
         -11.0814,
         -176.8579,
@@ -7885,7 +7885,7 @@
       "id": "australia-oceania-tonga-map",
       "name": "Tonga (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/tonga.map",
-      "bytes": 14606876,
+      "bytes": 14738514,
       "bbox": [
         -25.6841,
         -178.6487,
@@ -7897,7 +7897,7 @@
       "id": "australia-oceania-vanuatu-map",
       "name": "Vanuatu (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/vanuatu.map",
-      "bytes": 20542239,
+      "bytes": 21011628,
       "bbox": [
         -21.6429,
         163.3086,
@@ -7909,7 +7909,7 @@
       "id": "australia-oceania-wallis-et-futuna-map",
       "name": "Wallis et Futuna (carte)",
       "url": "https://download.mapsforge.org/maps/v5/australia-oceania/wallis-et-futuna.map",
-      "bytes": 5896839,
+      "bytes": 5906179,
       "bbox": [
         -16.2568,
         -179.978,
@@ -8857,7 +8857,7 @@
       "id": "europe-italy-nord-ovest-map",
       "name": "Nord-Ovest (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/italy/nord-ovest.map",
-      "bytes": 424290414,
+      "bytes": 429320337,
       "bbox": [
         43.4393,
         5.5347,
@@ -8869,7 +8869,7 @@
       "id": "europe-italy-sud-map",
       "name": "Sud (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/italy/sud.map",
-      "bytes": 334174193,
+      "bytes": 341256122,
       "bbox": [
         37.8015,
         13.0013,
@@ -9205,7 +9205,7 @@
       "id": "europe-spain-andalucia-map",
       "name": "Andalucía (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/andalucia.map",
-      "bytes": 176275231,
+      "bytes": 179832401,
       "bbox": [
         35.7064,
         -7.5538,
@@ -9217,7 +9217,7 @@
       "id": "europe-spain-aragon-map",
       "name": "Aragón (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/aragon.map",
-      "bytes": 83416187,
+      "bytes": 85267287,
       "bbox": [
         39.8383,
         -2.1791,
@@ -9229,7 +9229,7 @@
       "id": "europe-spain-asturias-map",
       "name": "Asturias (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/asturias.map",
-      "bytes": 26797481,
+      "bytes": 27143873,
       "bbox": [
         42.8789,
         -7.196,
@@ -9241,7 +9241,7 @@
       "id": "europe-spain-cantabria-map",
       "name": "Cantabria (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/cantabria.map",
-      "bytes": 26091818,
+      "bytes": 26281127,
       "bbox": [
         42.7546,
         -4.8616,
@@ -9253,7 +9253,7 @@
       "id": "europe-spain-castilla-la-mancha-map",
       "name": "Castilla-La Mancha (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/castilla-la-mancha.map",
-      "bytes": 89823031,
+      "bytes": 91895196,
       "bbox": [
         38.0201,
         -5.4111,
@@ -9265,7 +9265,7 @@
       "id": "europe-spain-castilla-y-leon-map",
       "name": "Castilla y León (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/castilla-y-leon.map",
-      "bytes": 152255521,
+      "bytes": 155899716,
       "bbox": [
         40.0804,
         -7.0805,
@@ -9277,7 +9277,7 @@
       "id": "europe-spain-cataluna-map",
       "name": "Cataluña (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/cataluna.map",
-      "bytes": 208368723,
+      "bytes": 213085180,
       "bbox": [
         40.2124,
         0.1564,
@@ -9289,7 +9289,7 @@
       "id": "europe-spain-ceuta-map",
       "name": "Ceuta (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/ceuta.map",
-      "bytes": 418297,
+      "bytes": 452014,
       "bbox": [
         35.8664,
         -5.3922,
@@ -9301,7 +9301,7 @@
       "id": "europe-spain-extremadura-map",
       "name": "Extremadura (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/extremadura.map",
-      "bytes": 34229989,
+      "bytes": 34622571,
       "bbox": [
         37.9385,
         -7.6424,
@@ -9313,7 +9313,7 @@
       "id": "europe-spain-galicia-map",
       "name": "Galicia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/galicia.map",
-      "bytes": 83271234,
+      "bytes": 86723202,
       "bbox": [
         41.7672,
         -10.3601,
@@ -9325,7 +9325,7 @@
       "id": "europe-spain-islas-baleares-map",
       "name": "Islas Baleares (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/islas-baleares.map",
-      "bytes": 39548704,
+      "bytes": 39779511,
       "bbox": [
         38.0567,
         0.6152,
@@ -9337,7 +9337,7 @@
       "id": "europe-spain-la-rioja-map",
       "name": "La Rioja (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/la-rioja.map",
-      "bytes": 10300704,
+      "bytes": 13799121,
       "bbox": [
         41.914,
         -3.1402,
@@ -9349,7 +9349,7 @@
       "id": "europe-spain-madrid-map",
       "name": "Madrid (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/madrid.map",
-      "bytes": 64958567,
+      "bytes": 65530246,
       "bbox": [
         39.8812,
         -4.5895,
@@ -9361,7 +9361,7 @@
       "id": "europe-spain-melilla-map",
       "name": "Melilla (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/melilla.map",
-      "bytes": 540599,
+      "bytes": 541869,
       "bbox": [
         35.2619,
         -2.9802,
@@ -9373,7 +9373,7 @@
       "id": "europe-spain-murcia-map",
       "name": "Murcia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/murcia.map",
-      "bytes": 28675479,
+      "bytes": 28791000,
       "bbox": [
         37.1121,
         -2.3512,
@@ -9385,7 +9385,7 @@
       "id": "europe-spain-navarra-map",
       "name": "Navarra (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/navarra.map",
-      "bytes": 30704670,
+      "bytes": 31011832,
       "bbox": [
         41.9061,
         -2.5023,
@@ -9397,7 +9397,7 @@
       "id": "europe-spain-pais-vasco-map",
       "name": "País Vasco (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/pais-vasco.map",
-      "bytes": 54587343,
+      "bytes": 55054910,
       "bbox": [
         42.4692,
         -3.4543,
@@ -9409,7 +9409,7 @@
       "id": "europe-spain-valencia-map",
       "name": "Valencia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/europe/spain/valencia.map",
-      "bytes": 114609954,
+      "bytes": 116055580,
       "bbox": [
         37.8434,
         -1.5316,
@@ -9517,7 +9517,7 @@
       "id": "north-america-canada-alberta-map",
       "name": "Alberta (carte)",
       "url": "https://download.mapsforge.org/maps/v5/north-america/canada/alberta.map",
-      "bytes": 324972982,
+      "bytes": 328648031,
       "bbox": [
         48.311,
         -120.0043,
@@ -9529,7 +9529,7 @@
       "id": "north-america-canada-british-columbia-map",
       "name": "British Columbia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/north-america/canada/british-columbia.map",
-      "bytes": 793418945,
+      "bytes": 805137362,
       "bbox": [
         45.385,
         -142.8716,
