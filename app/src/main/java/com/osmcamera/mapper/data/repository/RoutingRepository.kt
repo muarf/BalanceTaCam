@@ -17,6 +17,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import org.osmdroid.util.GeoPoint
 import javax.inject.Inject
@@ -38,6 +39,11 @@ class RoutingRepository @Inject constructor(
     companion object {
         private const val TAG = "BalanceTaCam-Routing"
         private const val CAMERA_AVOIDANCE_RADIUS = 40.0 // meters (expanded avoidance margin)
+    }
+
+    private suspend fun getApiKey(): String {
+        val customKey = preferencesManager.orsCustomApiKey.firstOrNull()
+        return if (!customKey.isNullOrBlank()) customKey else BuildConfig.ORS_API_KEY
     }
     
     /**
@@ -89,21 +95,81 @@ class RoutingRepository @Inject constructor(
                     return@withContext Result.failure(Exception("Aucun itinéraire trouvé"))
                 }
                 
-                // 4. Iterative Refinement: If best route still has cameras, run a refinement pass targeting residual cameras
-                val currentBest = candidateRoutes.minByOrNull { it.cameraCount }
-                if (currentBest != null && currentBest.cameraCount > 0) {
-                    val residualCameras = GeometryUtils.getCamerasAlongRoute(currentBest.points, cameras, radiusMeters = avoidanceRadius)
-                    if (residualCameras.isNotEmpty()) {
-                        val directRouteCameras = if (directRoute?.points?.isNotEmpty() == true) {
-                            GeometryUtils.getCamerasAlongRoute(directRoute.points, cameras, radiusMeters = avoidanceRadius)
-                        } else emptyList()
-                        
-                        val refinedCameras = (directRouteCameras + residualCameras).distinctBy { it.id }
-                        val refinedPolygon = CameraClusterUtils.createAvoidanceMultiPolygon(refinedCameras, start, end, radiusMeters = avoidanceRadius)
-                        if (refinedPolygon != null) {
-                            val refinedRoutes = calculateSingleAvoidance(start, end, refinedPolygon, cameras, transportMode, "refined", avoidanceRadius)
-                            candidateRoutes.addAll(refinedRoutes)
-                        }
+                // 4. Progressive targeted refinement: for cameras still on the best
+                //    route, re-route with increasingly larger avoidance zones around
+                //    ONLY those residual cameras, forcing micro-detours via parallel streets.
+                val progressiveRadii = listOf(
+                    avoidanceRadius * 2.0,   // 80m
+                    avoidanceRadius * 3.0,   // 120m
+                    avoidanceRadius * 4.0    // 160m
+                )
+                
+                for (radius in progressiveRadii) {
+                    val currentBest = candidateRoutes.minByOrNull { it.cameraCount } ?: break
+                    if (currentBest.cameraCount == 0) break
+                    
+                    val residualCameras = GeometryUtils.getCamerasAlongRoute(
+                        currentBest.points, cameras, radiusMeters = avoidanceRadius
+                    )
+                    if (residualCameras.isEmpty()) break
+                    
+                    Log.d(TAG, "Progressive refinement: ${residualCameras.size} residual cameras, trying radius ${radius.toInt()}m")
+                    
+                    // Create large avoidance zones ONLY around residual cameras
+                    val residualPolygon = CameraClusterUtils.createAvoidanceMultiPolygon(
+                        residualCameras, start, end,
+                        radiusMeters = radius,
+                        minDistanceFromEndpoints = 50.0,
+                        maxPolygons = 20
+                    )
+                    if (residualPolygon != null) {
+                        val refinedRoutes = calculateSingleAvoidance(
+                            start, end, residualPolygon, cameras, transportMode,
+                            "refine_${radius.toInt()}m", avoidanceRadius
+                        )
+                        candidateRoutes.addAll(refinedRoutes)
+                    }
+                    
+                    // Also try combining: all corridor cameras at normal radius +
+                    // residual cameras at the larger radius
+                    val corridorCameras = CameraClusterUtils.getCamerasInCorridor(
+                        cameras, start, end,
+                        directRoutePoints = directRoute?.points ?: emptyList(),
+                        paddingMeters = 600.0
+                    )
+                    val nonResidualCorridor = corridorCameras.filter { cam ->
+                        residualCameras.none { it.id == cam.id }
+                    }
+                    // Build a combined multi-polygon: normal radius for corridor, large for residual
+                    val normalPolygons = nonResidualCorridor.filter { cam ->
+                        val dStart = GeometryUtils.distance(cam.latitude, cam.longitude, start.latitude, start.longitude)
+                        val dEnd = GeometryUtils.distance(cam.latitude, cam.longitude, end.latitude, end.longitude)
+                        dStart > 40.0 && dEnd > 40.0
+                    }.take(70).map { cam ->
+                        listOf(GeometryUtils.createAvoidanceCircle(
+                            GeoPoint(cam.latitude, cam.longitude), avoidanceRadius, 8
+                        ))
+                    }
+                    val largePolygons = residualCameras.filter { cam ->
+                        val dStart = GeometryUtils.distance(cam.latitude, cam.longitude, start.latitude, start.longitude)
+                        val dEnd = GeometryUtils.distance(cam.latitude, cam.longitude, end.latitude, end.longitude)
+                        dStart > 50.0 && dEnd > 50.0
+                    }.take(15).map { cam ->
+                        listOf(GeometryUtils.createAvoidanceCircle(
+                            GeoPoint(cam.latitude, cam.longitude), radius, 8
+                        ))
+                    }
+                    val combinedCoords = normalPolygons + largePolygons
+                    if (combinedCoords.isNotEmpty()) {
+                        val combinedPolygon = com.osmcamera.mapper.data.api.ORSMultiPolygon(
+                            type = "MultiPolygon",
+                            coordinates = combinedCoords
+                        )
+                        val combinedRoutes = calculateSingleAvoidance(
+                            start, end, combinedPolygon, cameras, transportMode,
+                            "combined_${radius.toInt()}m", avoidanceRadius
+                        )
+                        candidateRoutes.addAll(combinedRoutes)
                     }
                 }
                 
@@ -235,7 +301,7 @@ class RoutingRepository @Inject constructor(
         transportMode: String = "foot-walking"
     ): List<Route> {
         if (cameras.isEmpty()) return emptyList()
-        if (BuildConfig.ORS_API_KEY.isEmpty()) {
+        if (getApiKey().isEmpty()) {
             Log.i(TAG, "Clé ORS absente, alternatives en-ligne ignorées")
             return emptyList()
         }
@@ -257,7 +323,7 @@ class RoutingRepository @Inject constructor(
             
             val response = orsApi.getRoute(
                 profile = transportMode,
-                apiKey = BuildConfig.ORS_API_KEY,
+                apiKey = getApiKey(),
                 request = request
             )
             
@@ -381,7 +447,7 @@ class RoutingRepository @Inject constructor(
             
             val response = orsApi.getRoute(
                 profile = transportMode,
-                apiKey = BuildConfig.ORS_API_KEY,
+                apiKey = getApiKey(),
                 request = request
             )
             
@@ -451,7 +517,7 @@ class RoutingRepository @Inject constructor(
                     
                     val response = orsApi.getRoute(
                         profile = transportMode,
-                        apiKey = BuildConfig.ORS_API_KEY,
+                        apiKey = getApiKey(),
                         request = request
                     )
                     
@@ -499,11 +565,11 @@ class RoutingRepository @Inject constructor(
         transportMode: String = "foot-walking",
         avoidanceRadius: Double = 40.0
     ): Route? {
-        if (BuildConfig.ORS_API_KEY.isEmpty()) return null
+        if (getApiKey().isEmpty()) return null
         try {
             val response = orsApi.getRoute(
                 profile = transportMode,
-                apiKey = BuildConfig.ORS_API_KEY,
+                apiKey = getApiKey(),
                 request = request
             )
             

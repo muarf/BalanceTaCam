@@ -29,7 +29,9 @@ import kotlin.math.tan
 @Singleton
 class OfflineRegionManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    @com.osmcamera.mapper.di.DownloadClient private val okHttpClient: OkHttpClient
+    @com.osmcamera.mapper.di.DownloadClient private val okHttpClient: OkHttpClient,
+    private val cameraDao: com.osmcamera.mapper.data.local.CameraDao,
+    private val cameraRepository: com.osmcamera.mapper.data.repository.CameraRepository
 ) {
 
     companion object {
@@ -53,57 +55,69 @@ class OfflineRegionManager @Inject constructor(
 
     private fun regionsDir(): File = File(context.filesDir, "regions").apply { mkdirs() }
 
+    private fun manifestCacheFile(): File = File(context.filesDir, "manifest_cache.json")
+
     suspend fun fetchManifest(): Result<List<RegionInfo>> = withContext(Dispatchers.IO) {
+        var body: String? = null
         try {
             val request = Request.Builder().url(MANIFEST_URL).build()
             okHttpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    return@withContext Result.failure(IOException("Manifest HTTP ${response.code}"))
+                if (response.isSuccessful) {
+                    body = response.body?.string()
+                    body?.let { manifestCacheFile().writeText(it) }
                 }
-                val body = response.body?.string() ?: return@withContext Result.failure(IOException("Manifest vide"))
-                val root = JSONObject(body)
-                val regions = mutableListOf<RegionInfo>()
-                val arr = root.getJSONArray("regions")
-                for (i in 0 until arr.length()) {
-                    val r = arr.getJSONObject(i)
-                    regions.add(RegionInfo(
-                        id = r.getString("id"),
-                        name = r.getString("name"),
-                        country = r.getString("country"),
-                        graphUrl = r.getString("graphUrl"),
-                        graphBytes = r.getLong("graphBytes"),
-                        bbox = r.getJSONArray("bbox").let { b ->
-                            (0 until b.length()).map { b.getDouble(it) }
-                        },
-                        builtAt = r.optString("builtAt", "")
-                    ))
-                }
-                // Vector basemaps (Mapsforge) — optional section
-                if (root.has("basemaps")) {
-                    val bList = mutableListOf<BasemapInfo>()
-                    val bArr = root.getJSONArray("basemaps")
-                    for (i in 0 until bArr.length()) {
-                        val b = bArr.getJSONObject(i)
-                        bList.add(BasemapInfo(
-                            id = b.getString("id"),
-                            name = b.getString("name"),
-                            url = b.getString("url"),
-                            bytes = b.getLong("bytes"),
-                            bbox = b.getJSONArray("bbox").let { a ->
-                                (0 until a.length()).map { a.getDouble(it) }
-                            }
-                        ))
-                    }
-                    _cachedBasemaps.value = bList
-                    Log.i(TAG, "Manifest: ${_cachedBasemaps.value.size} cartes vectorielles")
-                } else {
-                    _cachedBasemaps.value = emptyList()
-                }
-                Log.i(TAG, "Manifest: ${regions.size} régions disponibles")
-                Result.success(regions)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Erreur manifest", e)
+            Log.w(TAG, "Manifest réseau indisponible, tentative de lecture du cache local: ${e.message}")
+        }
+
+        if (body == null && manifestCacheFile().exists()) {
+            body = try { manifestCacheFile().readText() } catch (_: Exception) { null }
+        }
+
+        if (body == null) {
+            return@withContext Result.failure(IOException("Impossible de charger les régions (hors-ligne et aucun cache)"))
+        }
+
+        try {
+            val root = JSONObject(body!!)
+            val regions = mutableListOf<RegionInfo>()
+            val arr = root.getJSONArray("regions")
+            for (i in 0 until arr.length()) {
+                val r = arr.getJSONObject(i)
+                regions.add(RegionInfo(
+                    id = r.getString("id"),
+                    name = r.getString("name"),
+                    country = r.getString("country"),
+                    graphUrl = r.getString("graphUrl"),
+                    graphBytes = r.getLong("graphBytes"),
+                    bbox = r.getJSONArray("bbox").let { b ->
+                        (0 until b.length()).map { b.getDouble(it) }
+                    },
+                    builtAt = r.optString("builtAt", "")
+                ))
+            }
+            if (root.has("basemaps")) {
+                val bList = mutableListOf<BasemapInfo>()
+                val bArr = root.getJSONArray("basemaps")
+                for (i in 0 until bArr.length()) {
+                    val b = bArr.getJSONObject(i)
+                    bList.add(BasemapInfo(
+                        id = b.getString("id"),
+                        name = b.getString("name"),
+                        url = b.getString("url"),
+                        bytes = b.getLong("bytes"),
+                        bbox = b.getJSONArray("bbox").let { a ->
+                            (0 until a.length()).map { a.getDouble(it) }
+                        }
+                    ))
+                }
+                _cachedBasemaps.value = bList
+            }
+            Log.i(TAG, "Manifest: ${regions.size} régions disponibles")
+            Result.success(regions)
+        } catch (e: Exception) {
+            Log.e(TAG, "Erreur parsing manifest", e)
             Result.failure(e)
         }
     }
@@ -209,22 +223,31 @@ class OfflineRegionManager @Inject constructor(
      * Find the first installed region containing the given point
      */
     fun findInstalledRegionFor(lat: Double, lon: Double): String? {
-        val all = regionsDir().listFiles()
-        Log.d(TAG, "findInstalledRegionFor($lat, $lon): dirs=${all?.map { it.name }}, filesDir=${context.filesDir}")
-        return all
-            ?.filter { it.isDirectory && File(it, "graph-cache/edges").isFile }
-            ?.firstOrNull { region ->
-                val metaFile = File(region, "meta.json")
-                if (!metaFile.isFile) return@firstOrNull true // accept without metadata
+        val all = regionsDir().listFiles() ?: return null
+        for (region in all) {
+            if (!region.isDirectory || !File(region, "graph-cache/edges").isFile) continue
+            val metaFile = File(region, "meta.json")
+            if (metaFile.isFile) {
                 try {
                     val meta = JSONObject(metaFile.readText())
-                    val bbox = meta.getJSONArray("bbox")
-                    lat >= bbox.getDouble(0) && lon >= bbox.getDouble(1)
-                        && lat <= bbox.getDouble(2) && lon <= bbox.getDouble(3)
-                } catch (_: Exception) {
-                    true
+                    val bbox = meta.optJSONArray("bbox")
+                    if (bbox != null && bbox.length() >= 4) {
+                        val minLat = minOf(bbox.getDouble(0), bbox.getDouble(2))
+                        val maxLat = maxOf(bbox.getDouble(0), bbox.getDouble(2))
+                        val minLon = minOf(bbox.getDouble(1), bbox.getDouble(3))
+                        val maxLon = maxOf(bbox.getDouble(1), bbox.getDouble(3))
+                        if (lat in minLat..maxLat && lon in minLon..maxLon) {
+                            Log.i(TAG, "findInstalledRegionFor($lat, $lon): matched ${region.name}")
+                            return region.name
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Error checking bbox for ${region.name}: ${e.message}")
                 }
-            }?.name
+            }
+        }
+        Log.w(TAG, "findInstalledRegionFor($lat, $lon): no matching region found")
+        return null
     }
 
     /**
@@ -298,6 +321,41 @@ class OfflineRegionManager @Inject constructor(
                         put("graphUrl", info.graphUrl)
                     }.toString()
                 )
+                // Import cameras from unzipped cameras.json or pre-fetch region bounding box into Room
+                val camerasFile = File(targetDir, "cameras.json")
+                if (camerasFile.isFile) {
+                    try {
+                        val jsonArr = org.json.JSONArray(camerasFile.readText())
+                        val camList = mutableListOf<com.osmcamera.mapper.data.model.Camera>()
+                        for (i in 0 until jsonArr.length()) {
+                            val cObj = jsonArr.getJSONObject(i)
+                            camList.add(com.osmcamera.mapper.data.model.Camera(
+                                id = cObj.getString("id"),
+                                latitude = cObj.getDouble("lat"),
+                                longitude = cObj.getDouble("lon"),
+                                surveillance = cObj.optString("surveillance", "public"),
+                                operator = cObj.optString("operator", null),
+                                description = cObj.optString("description", null),
+                                cameraType = cObj.optString("cameraType", null),
+                                cameraMount = cObj.optString("cameraMount", null)
+                            ))
+                        }
+                        cameraDao.insertCameras(camList)
+                        Log.i(TAG, "Imported ${camList.size} offline cameras for ${info.id}")
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed parsing cameras.json for ${info.id}: ${e.message}")
+                    }
+                } else if (info.bbox.size >= 4) {
+                    try {
+                        cameraRepository.fetchCamerasFromOverpass(
+                            info.bbox[0], info.bbox[1], info.bbox[2], info.bbox[3]
+                        )
+                        Log.i(TAG, "Pre-cached cameras from Overpass for region ${info.id}")
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Overpass pre-cache failed for ${info.id}: ${e.message}")
+                    }
+                }
+
                 tmp.delete()
                 Log.i(TAG, "Région ${info.id} installée ($files fichiers extraits)")
             }

@@ -301,24 +301,23 @@ fun MapScreen(
                                 )
                             }
                             
-                            // Capture map taps for route point selection
+                            // Capture map taps for route point selection: take exact crosshair center
                             overlays.add(0, MapEventsOverlay(object : MapEventsReceiver {
                                 override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
                                     val target = mapViewModel.routePickTarget.value ?: return false
-                                    if (p != null) {
-                                        mapViewModel.setRoutePoint(target, p)
-                                        mapViewModel.setRoutePickTarget(null)
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar(
-                                                if (target == com.osmcamera.mapper.presentation.viewmodel.RoutePickTarget.START) {
-                                                    "📍 Départ défini"
-                                                } else {
-                                                    "📍 Destination définie"
-                                                }
-                                            )
-                                        }
-                                        onNavigateToRouting()
+                                    val centerPoint = (mapView?.mapCenter as? GeoPoint) ?: p ?: return false
+                                    mapViewModel.setRoutePoint(target, centerPoint)
+                                    mapViewModel.setRoutePickTarget(null)
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            if (target == com.osmcamera.mapper.presentation.viewmodel.RoutePickTarget.START) {
+                                                "📍 Départ défini au viseur"
+                                            } else {
+                                                "📍 Destination définie au viseur"
+                                            }
+                                        )
                                     }
+                                    onNavigateToRouting()
                                     return true
                                 }
 
@@ -499,13 +498,39 @@ fun MapScreen(
                         tint = Color.Unspecified
                     )
                     
-                    Button(
-                        onClick = { mapViewModel.setRoutePickTarget(null) },
+                    Row(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 48.dp)
+                            .padding(bottom = 32.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Annuler la sélection")
+                        Button(
+                            onClick = {
+                                val target = mapViewModel.routePickTarget.value ?: return@Button
+                                val centerPoint = mapView?.mapCenter as? GeoPoint ?: return@Button
+                                mapViewModel.setRoutePoint(target, centerPoint)
+                                mapViewModel.setRoutePickTarget(null)
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        if (target == com.osmcamera.mapper.presentation.viewmodel.RoutePickTarget.START) {
+                                            "📍 Départ défini au viseur"
+                                        } else {
+                                            "📍 Destination définie au viseur"
+                                        }
+                                    )
+                                }
+                                onNavigateToRouting()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            Text("📍 Valider cette position")
+                        }
+
+                        OutlinedButton(
+                            onClick = { mapViewModel.setRoutePickTarget(null) }
+                        ) {
+                            Text("Annuler")
+                        }
                     }
                 }
                 

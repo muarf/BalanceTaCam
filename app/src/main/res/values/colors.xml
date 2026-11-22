@@ -3,6 +3,7 @@
     <!-- OSM Brand Colors -->
     <color name="osm_green">#7EBC43</color>
     <color name="osm_blue">#0066CC</color>
+    <color name="ic_launcher_background">#101010</color>
     
     <!-- Material 3 Colors -->
     <color name="md_theme_light_primary">#446732</color>

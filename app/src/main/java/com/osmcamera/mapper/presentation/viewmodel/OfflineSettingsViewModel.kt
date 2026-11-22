@@ -14,6 +14,7 @@ class OfflineSettingsViewModel @Inject constructor(
 
     val offlineMode = preferences.offlineMode
     val torProxyEnabled = preferences.torProxyEnabled
+    val orsCustomApiKey = preferences.orsCustomApiKey
 
     fun setOfflineMode(enabled: Boolean) {
         viewModelScope.launch { preferences.setOfflineMode(enabled) }
@@ -21,5 +22,9 @@ class OfflineSettingsViewModel @Inject constructor(
 
     fun setTorProxy(enabled: Boolean) {
         viewModelScope.launch { preferences.setTorProxyEnabled(enabled) }
+    }
+
+    fun setOrsCustomApiKey(key: String?) {
+        viewModelScope.launch { preferences.setOrsCustomApiKey(key) }
     }
 }

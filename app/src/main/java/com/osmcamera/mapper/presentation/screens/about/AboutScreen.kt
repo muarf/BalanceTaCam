@@ -81,7 +81,7 @@ fun AboutScreen(
                     .clickable {
                         val intent = Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse("https://github.com/yourusername/osm-camera-mapper")
+                            Uri.parse("https://github.com/muarf/BalanceTaCam")
                         )
                         context.startActivity(intent)
                     }

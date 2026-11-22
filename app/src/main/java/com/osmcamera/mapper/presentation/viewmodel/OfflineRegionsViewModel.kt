@@ -120,19 +120,42 @@ class OfflineRegionsViewModel @Inject constructor(
     }
 
     fun onQueryChange(q: String) {
-        val results = if (q.isBlank()) {
-            emptyList()
-        } else {
-            worldCatalog.search(q).map { e ->
-                CatalogMatch(
-                    slug = e.slug,
-                    name = e.name,
-                    continent = e.continent,
-                    region = _state.value.regions.firstOrNull { it.id == e.slug }
-                )
-            }
+        val trimmed = q.trim()
+        if (trimmed.isEmpty()) {
+            _state.value = _state.value.copy(query = q, searchResults = emptyList())
+            return
         }
-        _state.value = _state.value.copy(query = q, searchResults = results)
+        val normQ = WorldCatalog.normalize(trimmed)
+        
+        // 1. Direct matches in available pre-built regions
+        val directRegionMatches = _state.value.regions.filter { r ->
+            WorldCatalog.normalize(r.name).contains(normQ) ||
+            WorldCatalog.normalize(r.id).contains(normQ) ||
+            WorldCatalog.normalize(r.country).contains(normQ)
+        }.map { r ->
+            CatalogMatch(
+                slug = r.id,
+                name = r.name,
+                continent = r.country,
+                region = r
+            )
+        }
+
+        // 2. Matches in world catalog
+        val catalogMatches = worldCatalog.search(trimmed, limit = 50).map { e ->
+            val matchingRegion = _state.value.regions.firstOrNull { r ->
+                r.id == e.slug || WorldCatalog.normalize(r.name).contains(WorldCatalog.normalize(e.name))
+            }
+            CatalogMatch(
+                slug = e.slug,
+                name = e.name,
+                continent = e.continent,
+                region = matchingRegion
+            )
+        }
+
+        val combined = (directRegionMatches + catalogMatches).distinctBy { it.slug }
+        _state.value = _state.value.copy(query = q, searchResults = combined)
     }
 
     private fun computeUpdatable(regions: List<RegionInfo>, installed: Set<String>): Set<String> {

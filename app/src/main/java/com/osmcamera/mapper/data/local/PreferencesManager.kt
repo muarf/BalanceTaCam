@@ -44,6 +44,7 @@ class PreferencesManager @Inject constructor(
         val FIRST_LAUNCH = booleanPreferencesKey("first_launch")
         val OFFLINE_MODE = booleanPreferencesKey("offline_mode")
         val TOR_PROXY_ENABLED = booleanPreferencesKey("tor_proxy_enabled")
+        val ORS_CUSTOM_API_KEY = stringPreferencesKey("ors_custom_api_key")
     }
     
     // OAuth token keys
@@ -108,6 +109,20 @@ class PreferencesManager @Inject constructor(
     suspend fun setTorProxyEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.TOR_PROXY_ENABLED] = enabled
+        }
+    }
+
+    val orsCustomApiKey: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.ORS_CUSTOM_API_KEY]
+    }
+
+    suspend fun setOrsCustomApiKey(key: String?) {
+        dataStore.edit { preferences ->
+            if (key.isNullOrBlank()) {
+                preferences.remove(PreferencesKeys.ORS_CUSTOM_API_KEY)
+            } else {
+                preferences[PreferencesKeys.ORS_CUSTOM_API_KEY] = key.trim()
+            }
         }
     }
     

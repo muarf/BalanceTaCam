@@ -132,6 +132,9 @@ fun SettingsScreen(
                 androidx.hilt.navigation.compose.hiltViewModel()
             val offlineMode by offlineViewModel.offlineMode.collectAsState(initial = false)
             val torProxy by offlineViewModel.torProxyEnabled.collectAsState(initial = false)
+            val customApiKey by offlineViewModel.orsCustomApiKey.collectAsState(initial = null)
+            var showApiKeyDialog by remember { mutableStateOf(false) }
+            var apiKeyInput by remember(customApiKey, showApiKeyDialog) { mutableStateOf(customApiKey ?: "") }
 
             Card(
                 modifier = Modifier
@@ -166,6 +169,69 @@ fun SettingsScreen(
                     supportingContent = { Text("Requêtes réseau via 127.0.0.1:9050") },
                     trailingContent = {
                         Switch(checked = torProxy, onCheckedChange = { offlineViewModel.setTorProxy(it) })
+                    }
+                )
+            }
+
+            // Online ORS API Key Section
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clickable { showApiKeyDialog = true }
+            ) {
+                ListItem(
+                    headlineContent = { Text("Clé API OpenRouteService") },
+                    supportingContent = {
+                        Text(
+                            if (!customApiKey.isNullOrBlank()) "Clé personnalisée active (${customApiKey!!.take(8)}...)"
+                            else "Clé par défaut de l'application"
+                        )
+                    },
+                    leadingContent = {
+                        Icon(Icons.Default.Key, contentDescription = null)
+                    },
+                    trailingContent = {
+                        Icon(Icons.Default.Edit, contentDescription = null)
+                    }
+                )
+            }
+
+            if (showApiKeyDialog) {
+                AlertDialog(
+                    onDismissRequest = { showApiKeyDialog = false },
+                    title = { Text("Clé API OpenRouteService") },
+                    text = {
+                        Column {
+                            Text(
+                                "Par défaut, l'application utilise sa clé gratuite intégrée. Vous pouvez renseigner votre propre clé OpenRouteService gratuite pour le calcul d'itinéraires en ligne.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            OutlinedTextField(
+                                value = apiKeyInput,
+                                onValueChange = { apiKeyInput = it },
+                                label = { Text("Clé API (token)") },
+                                placeholder = { Text("Laisser vide pour la clé par défaut") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                offlineViewModel.setOrsCustomApiKey(apiKeyInput.ifBlank { null })
+                                showApiKeyDialog = false
+                            }
+                        ) {
+                            Text("Enregistrer")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showApiKeyDialog = false }) {
+                            Text("Annuler")
+                        }
                     }
                 )
             }

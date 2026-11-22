@@ -6,6 +6,7 @@ import com.graphhopper.config.Profile
 import com.osmcamera.mapper.data.model.Camera
 import com.osmcamera.mapper.data.model.Route
 import com.osmcamera.mapper.data.model.RouteComparison
+import com.osmcamera.mapper.utils.CameraClusterUtils
 import com.osmcamera.mapper.utils.GeometryUtils
 import org.osmdroid.util.GeoPoint
 import java.io.File
@@ -127,82 +128,112 @@ class OfflineRoutingEngine @Inject constructor() {
                 Log.w(TAG, "Native alternatives error: ${e.message}")
             }
 
-            // 3. Iterative local street detours around camera obstacles
+            // 3. Global Camera Avoidance via GraphHopper native block_area (similar to online avoid_polygons)
+            val corridorCameras = CameraClusterUtils.getCamerasInCorridor(
+                cameras = publicCameras,
+                start = start,
+                end = end,
+                directRoutePoints = directRoute.points,
+                paddingMeters = 900.0
+            )
+
+            val blockRadii = listOf(avoidanceRadius, avoidanceRadius * 1.4, avoidanceRadius * 1.8)
+            blockRadii.forEachIndexed { idx, bRadius ->
+                val blockRoute = routeWithBlockArea(
+                    h = h,
+                    start = start,
+                    end = end,
+                    camerasToBlock = corridorCameras,
+                    radiusMeters = bRadius,
+                    allCameras = publicCameras,
+                    label = "block_area_${bRadius.toInt()}m",
+                    scoringRadius = avoidanceRadius
+                )
+                if (blockRoute != null) {
+                    candidates.add(blockRoute)
+                }
+            }
+
+            // 4. Iterative local street detours around camera obstacles (fine micro-slaloms)
             var currentBest = candidates.minByOrNull { it.cameraCount } ?: directRoute
             var currentVias = emptyList<GeoPoint>()
+            val maxRounds = 6
+            val offsets = doubleArrayOf(40.0, 75.0, 120.0, 175.0, 240.0)
 
-            loop@ for (round in 0 until MAX_ROUNDS) {
-                if (currentBest.cameraCount == 0) break@loop
+            for (round in 0 until maxRounds) {
+                if (currentBest.cameraCount == 0) break
 
-                // Find the first public camera hit on the current route
                 val hitCameras = GeometryUtils.getCamerasAlongRoute(currentBest.points, publicCameras, avoidanceRadius)
-                if (hitCameras.isEmpty()) break@loop
-                val targetCam = hitCameras.first()
+                if (hitCameras.isEmpty()) break
 
-                // Find local road direction near this camera on current route
-                val pts = currentBest.points
-                var bestIdx = 0
-                var minD = Double.MAX_VALUE
-                for (i in pts.indices) {
-                    val d = GeometryUtils.distance(pts[i].latitude, pts[i].longitude, targetCam.latitude, targetCam.longitude)
-                    if (d < minD) {
-                        minD = d
-                        bestIdx = i
-                    }
-                }
+                var improvedThisRound = false
 
-                val prev = pts[maxOf(0, bestIdx - 2)]
-                val next = pts[minOf(pts.size - 1, bestIdx + 2)]
-
-                val cLat = targetCam.latitude
-                val cLon = targetCam.longitude
-                val cosLat = cos(cLat * Math.PI / 180.0)
-
-                val dLat = (next.latitude - prev.latitude)
-                val dLon = (next.longitude - prev.longitude) * cosLat
-                val norm = kotlin.math.hypot(dLat, dLon)
-
-                val (nLat, nLon) = if (norm > 1e-7) {
-                    val tLat = dLat / norm
-                    val tLon = dLon / norm
-                    Pair(-tLon, tLat)
-                } else {
-                    Pair(0.0, 1.0)
-                }
-
-                var improved = false
-                val offsets = doubleArrayOf(35.0, 60.0, 95.0, 140.0)
-
-                for (offsetM in offsets) {
-                    for (side in listOf(1.0, -1.0)) {
-                        val vLat = cLat + (offsetM * side * nLat) / METERS_PER_DEG_LAT
-                        val vLon = cLon + (offsetM * side * nLon) / (METERS_PER_DEG_LAT * cosLat)
-                        val via = GeoPoint(vLat, vLon)
-
-                        val vias = currentVias + via
-                        val route = routePoints(
-                            h,
-                            listOf(start) + vias + listOf(end),
-                            publicCameras,
-                            "round${round}_${side}_${offsetM.toInt()}",
-                            avoidanceRadius
-                        ) ?: continue
-
-                        candidates.add(route)
-
-                        val better = route.cameraCount < currentBest.cameraCount ||
-                            (route.cameraCount == currentBest.cameraCount && route.distance < currentBest.distance)
-                        if (better) {
-                            currentBest = route
-                            currentVias = vias
-                            improved = true
+                // Iterate over hit cameras (up to 5) instead of abandoning at the first stuck camera
+                for (targetCam in hitCameras.take(5)) {
+                    val pts = currentBest.points
+                    var bestIdx = 0
+                    var minD = Double.MAX_VALUE
+                    for (i in pts.indices) {
+                        val d = GeometryUtils.distance(pts[i].latitude, pts[i].longitude, targetCam.latitude, targetCam.longitude)
+                        if (d < minD) {
+                            minD = d
+                            bestIdx = i
                         }
                     }
+
+                    val prev = pts[maxOf(0, bestIdx - 2)]
+                    val next = pts[minOf(pts.size - 1, bestIdx + 2)]
+
+                    val cLat = targetCam.latitude
+                    val cLon = targetCam.longitude
+                    val cosLat = cos(cLat * Math.PI / 180.0)
+
+                    val dLat = (next.latitude - prev.latitude)
+                    val dLon = (next.longitude - prev.longitude) * cosLat
+                    val norm = kotlin.math.hypot(dLat, dLon)
+
+                    val (nLat, nLon) = if (norm > 1e-7) {
+                        val tLat = dLat / norm
+                        val tLon = dLon / norm
+                        Pair(-tLon, tLat)
+                    } else {
+                        Pair(0.0, 1.0)
+                    }
+
+                    for (offsetM in offsets) {
+                        for (side in listOf(1.0, -1.0)) {
+                            val vLat = cLat + (offsetM * side * nLat) / METERS_PER_DEG_LAT
+                            val vLon = cLon + (offsetM * side * nLon) / (METERS_PER_DEG_LAT * cosLat)
+                            val via = GeoPoint(vLat, vLon)
+
+                            val vias = (currentVias + via).sortedBy { progressFactor(it, start, end) }
+                            val route = routePoints(
+                                h,
+                                listOf(start) + vias + listOf(end),
+                                publicCameras,
+                                "round${round}_${side}_${offsetM.toInt()}",
+                                avoidanceRadius
+                            ) ?: continue
+
+                            candidates.add(route)
+
+                            val better = route.cameraCount < currentBest.cameraCount ||
+                                (route.cameraCount == currentBest.cameraCount && route.distance < currentBest.distance - 20)
+                            if (better) {
+                                currentBest = route
+                                currentVias = vias
+                                improvedThisRound = true
+                                break
+                            }
+                        }
+                        if (improvedThisRound) break
+                    }
+                    if (improvedThisRound) break
                 }
 
-                if (!improved) {
+                if (!improvedThisRound) {
                     Log.i(TAG, "Round $round: aucune amélioration locale")
-                    break@loop
+                    break
                 }
             }
 
@@ -276,6 +307,69 @@ class OfflineRoutingEngine @Inject constructor() {
     }
 
     /**
+     * Calculate route avoiding circular zones around cameras using GraphHopper native block_area
+     */
+    private fun routeWithBlockArea(
+        h: GraphHopper,
+        start: GeoPoint,
+        end: GeoPoint,
+        camerasToBlock: List<Camera>,
+        radiusMeters: Double,
+        allCameras: List<Camera>,
+        label: String,
+        scoringRadius: Double
+    ): Route? {
+        val validCameras = camerasToBlock.filter { cam ->
+            val dStart = GeometryUtils.distance(cam.latitude, cam.longitude, start.latitude, start.longitude)
+            val dEnd = GeometryUtils.distance(cam.latitude, cam.longitude, end.latitude, end.longitude)
+            dStart > (radiusMeters + 15.0) && dEnd > (radiusMeters + 15.0)
+        }.take(250)
+
+        if (validCameras.isEmpty()) return null
+
+        val blockAreaStr = validCameras.joinToString(";") { cam ->
+            java.util.Locale.US.let { loc ->
+                String.format(loc, "%.6f,%.6f,%d", cam.latitude, cam.longitude, radiusMeters.toInt())
+            }
+        }
+
+        return try {
+            val req = com.graphhopper.GHRequest(
+                listOf(
+                    com.graphhopper.util.shapes.GHPoint(start.latitude, start.longitude),
+                    com.graphhopper.util.shapes.GHPoint(end.latitude, end.longitude)
+                )
+            ).setProfile("foot")
+            req.hints.putObject("block_area", blockAreaStr)
+
+            val resp = h.route(req)
+            if (resp.hasErrors()) {
+                Log.w(TAG, "$label block_area errors: ${resp.errors}")
+                return null
+            }
+            val bestPath = resp.best
+            val pl = bestPath.points
+            val pts = ArrayList<GeoPoint>(pl.size())
+            for (i in 0 until pl.size()) {
+                pts.add(GeoPoint(pl.getLat(i), pl.getLon(i)))
+            }
+            val d = bestPath.distance
+            val count = GeometryUtils.countCamerasNearRoute(pts, allCameras, scoringRadius)
+            Log.d(TAG, "BlockArea route $label: ${d.toInt()}m, $count cams")
+            Route(
+                id = label,
+                points = pts,
+                distance = d,
+                duration = d / WALKING_SPEED_MS,
+                cameraCount = count
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "$label block_area failed", e)
+            null
+        }
+    }
+
+    /**
      * Cluster cameras near the direct route into avoidance zones
      */
     private fun clusterCamerasOnRoute(
@@ -298,6 +392,17 @@ class OfflineRoutingEngine @Inject constructor() {
         }
 
         return clusters.sortedByDescending { it.size }
+    }
+
+    private fun progressFactor(p: GeoPoint, start: GeoPoint, end: GeoPoint): Double {
+        val dLat = end.latitude - start.latitude
+        val cosLat = cos(start.latitude * Math.PI / 180.0)
+        val dLon = (end.longitude - start.longitude) * cosLat
+        val normSq = dLat * dLat + dLon * dLon
+        if (normSq <= 1e-12) return 0.0
+        val vLat = p.latitude - start.latitude
+        val vLon = (p.longitude - start.longitude) * cosLat
+        return (vLat * dLat + vLon * dLon) / normSq
     }
 
     private val WALKING_SPEED_MS = 1.35 // ~4.9 km/h
