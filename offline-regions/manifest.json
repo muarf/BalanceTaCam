@@ -1,5 +1,5 @@
 {
-  "version": 31,
+  "version": 32,
   "regions": [
     {
       "id": "africa-algeria",
@@ -6745,7 +6745,7 @@
       "id": "asia-china-anhui-map",
       "name": "Anhui (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/anhui.map",
-      "bytes": 54290620,
+      "bytes": 54870750,
       "bbox": [
         29.3882,
         114.8693,
@@ -6757,7 +6757,7 @@
       "id": "asia-china-beijing-map",
       "name": "Beijing (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/beijing.map",
-      "bytes": 35147141,
+      "bytes": 35504803,
       "bbox": [
         39.4408,
         115.4155,
@@ -6769,7 +6769,7 @@
       "id": "asia-china-chongqing-map",
       "name": "Chongqing (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/chongqing.map",
-      "bytes": 37037329,
+      "bytes": 37986719,
       "bbox": [
         28.1513,
         105.283,
@@ -6781,7 +6781,7 @@
       "id": "asia-china-fujian-map",
       "name": "Fujian (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/fujian.map",
-      "bytes": 49228979,
+      "bytes": 50076561,
       "bbox": [
         22.9672,
         115.8409,
@@ -6793,7 +6793,7 @@
       "id": "asia-china-gansu-map",
       "name": "Gansu (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/gansu.map",
-      "bytes": 104048003,
+      "bytes": 109354046,
       "bbox": [
         32.5844,
         92.2991,
@@ -6805,7 +6805,7 @@
       "id": "asia-china-guangdong-map",
       "name": "Guangdong (with Hong Kong and Macau) (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/guangdong.map",
-      "bytes": 172443535,
+      "bytes": 176972298,
       "bbox": [
         20.0585,
         109.3565,
@@ -6817,7 +6817,7 @@
       "id": "asia-china-guangxi-map",
       "name": "Guangxi (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/guangxi.map",
-      "bytes": 66191284,
+      "bytes": 69128087,
       "bbox": [
         20.6898,
         104.4419,
@@ -6829,7 +6829,7 @@
       "id": "asia-china-guizhou-map",
       "name": "Guizhou (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/guizhou.map",
-      "bytes": 39182685,
+      "bytes": 39713983,
       "bbox": [
         24.6171,
         103.5982,
@@ -6841,7 +6841,7 @@
       "id": "asia-china-hainan-map",
       "name": "Hainan (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/hainan.map",
-      "bytes": 19649917,
+      "bytes": 19820989,
       "bbox": [
         11.9847,
         107.579,
@@ -6853,7 +6853,7 @@
       "id": "asia-china-hebei-map",
       "name": "Hebei (with Beijing and Tianjin) (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/hebei.map",
-      "bytes": 131351512,
+      "bytes": 132884950,
       "bbox": [
         36.043,
         113.451,
@@ -6889,7 +6889,7 @@
       "id": "asia-china-hong-kong-map",
       "name": "Hong Kong (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/hong-kong.map",
-      "bytes": 29634941,
+      "bytes": 29841823,
       "bbox": [
         22.1304,
         113.813,
@@ -6901,7 +6901,7 @@
       "id": "asia-china-hubei-map",
       "name": "Hubei (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/hubei.map",
-      "bytes": 66358336,
+      "bytes": 67501091,
       "bbox": [
         29.0301,
         108.3597,
@@ -6913,7 +6913,7 @@
       "id": "asia-china-hunan-map",
       "name": "Hunan (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/hunan.map",
-      "bytes": 59896452,
+      "bytes": 61296310,
       "bbox": [
         24.6327,
         108.7792,
@@ -6925,7 +6925,7 @@
       "id": "asia-china-inner-mongolia-map",
       "name": "Inner Mongolia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/inner-mongolia.map",
-      "bytes": 178010265,
+      "bytes": 179559183,
       "bbox": [
         37.3996,
         94.7942,
@@ -6937,7 +6937,7 @@
       "id": "asia-china-jiangsu-map",
       "name": "Jiangsu (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/jiangsu.map",
-      "bytes": 96570578,
+      "bytes": 98177340,
       "bbox": [
         30.759,
         116.3538,
@@ -6949,7 +6949,7 @@
       "id": "asia-china-jiangxi-map",
       "name": "Jiangxi (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/jiangxi.map",
-      "bytes": 58839653,
+      "bytes": 59917948,
       "bbox": [
         24.4781,
         113.5688,
@@ -6961,7 +6961,7 @@
       "id": "asia-china-jilin-map",
       "name": "Jilin (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/jilin.map",
-      "bytes": 46615231,
+      "bytes": 48009387,
       "bbox": [
         40.3294,
         121.6276,
@@ -6973,7 +6973,7 @@
       "id": "asia-china-liaoning-map",
       "name": "Liaoning (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/liaoning.map",
-      "bytes": 40944914,
+      "bytes": 41933281,
       "bbox": [
         38.2619,
         118.8305,
@@ -6985,7 +6985,7 @@
       "id": "asia-china-macau-map",
       "name": "Macau (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/macau.map",
-      "bytes": 2376131,
+      "bytes": 2382816,
       "bbox": [
         22.0755,
         113.5272,
@@ -6997,7 +6997,7 @@
       "id": "asia-china-ningxia-map",
       "name": "Ningxia (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/ningxia.map",
-      "bytes": 14166939,
+      "bytes": 14316125,
       "bbox": [
         35.2327,
         104.275,
@@ -7009,7 +7009,7 @@
       "id": "asia-china-qinghai-map",
       "name": "Qinghai (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/qinghai.map",
-      "bytes": 47420866,
+      "bytes": 48265936,
       "bbox": [
         31.5867,
         89.39,
@@ -7021,7 +7021,7 @@
       "id": "asia-china-shaanxi-map",
       "name": "Shaanxi (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/shaanxi.map",
-      "bytes": 111765028,
+      "bytes": 123612541,
       "bbox": [
         31.695,
         105.4801,
@@ -7033,7 +7033,7 @@
       "id": "asia-china-shandong-map",
       "name": "Shandong (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/shandong.map",
-      "bytes": 89053008,
+      "bytes": 90499002,
       "bbox": [
         34.3757,
         114.8133,
@@ -7045,7 +7045,7 @@
       "id": "asia-china-shanghai-map",
       "name": "Shanghai (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/shanghai.map",
-      "bytes": 28588679,
+      "bytes": 29098842,
       "bbox": [
         30.6391,
         120.847,
@@ -7057,7 +7057,7 @@
       "id": "asia-china-shanxi-map",
       "name": "Shanxi (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/shanxi.map",
-      "bytes": 43661460,
+      "bytes": 44560920,
       "bbox": [
         34.579,
         110.2,
@@ -7069,7 +7069,7 @@
       "id": "asia-china-sichuan-map",
       "name": "Sichuan (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/sichuan.map",
-      "bytes": 130060798,
+      "bytes": 133389587,
       "bbox": [
         26.046,
         97.3128,
@@ -7081,7 +7081,7 @@
       "id": "asia-china-tianjin-map",
       "name": "Tianjin (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/china/tianjin.map",
-      "bytes": 17008536,
+      "bytes": 17202574,
       "bbox": [
         38.5533,
         116.6944,
@@ -7165,7 +7165,7 @@
       "id": "asia-india-central-zone-map",
       "name": "Central Zone (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/india/central-zone.map",
-      "bytes": 328596867,
+      "bytes": 331095995,
       "bbox": [
         17.7709,
         74.0149,
@@ -7177,7 +7177,7 @@
       "id": "asia-india-eastern-zone-map",
       "name": "Eastern Zone (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/india/eastern-zone.map",
-      "bytes": 220721758,
+      "bytes": 222254830,
       "bbox": [
         17.7806,
         81.3675,
@@ -7189,7 +7189,7 @@
       "id": "asia-india-north-eastern-zone-map",
       "name": "North-Eastern Zone (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/india/north-eastern-zone.map",
-      "bytes": 118225595,
+      "bytes": 122382938,
       "bbox": [
         21.187,
         87.7038,
@@ -7201,7 +7201,7 @@
       "id": "asia-india-northern-zone-map",
       "name": "Northern Zone (carte)",
       "url": "https://download.mapsforge.org/maps/v5/asia/india/northern-zone.map",
-      "bytes": 215008101,
+      "bytes": 217782259,
       "bbox": [
         23.0469,
         69.1699,
@@ -7921,7 +7921,7 @@
       "id": "central-america-bahamas-map",
       "name": "Bahamas (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/bahamas.map",
-      "bytes": 30813560,
+      "bytes": 30897441,
       "bbox": [
         20.2725,
         -81.5186,
@@ -7933,7 +7933,7 @@
       "id": "central-america-belize-map",
       "name": "Belize (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/belize.map",
-      "bytes": 23479579,
+      "bytes": 23522748,
       "bbox": [
         15.8831,
         -89.2289,
@@ -7945,7 +7945,7 @@
       "id": "central-america-costa-rica-map",
       "name": "Costa Rica (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/costa-rica.map",
-      "bytes": 38449760,
+      "bytes": 38823534,
       "bbox": [
         4.9377,
         -87.8247,
@@ -7957,7 +7957,7 @@
       "id": "central-america-cuba-map",
       "name": "Cuba (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/cuba.map",
-      "bytes": 65473943,
+      "bytes": 67240709,
       "bbox": [
         19.2533,
         -85.4242,
@@ -7969,7 +7969,7 @@
       "id": "central-america-el-salvador-map",
       "name": "El Salvador (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/el-salvador.map",
-      "bytes": 34317945,
+      "bytes": 34488057,
       "bbox": [
         12.036,
         -90.5009,
@@ -7981,7 +7981,7 @@
       "id": "central-america-guatemala-map",
       "name": "Guatemala (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/guatemala.map",
-      "bytes": 135091737,
+      "bytes": 135176490,
       "bbox": [
         12.7417,
         -92.733,
@@ -7993,7 +7993,7 @@
       "id": "central-america-haiti-and-domrep-map",
       "name": "Haiti and Dominican Republic (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/haiti-and-domrep.map",
-      "bytes": 80692770,
+      "bytes": 80903841,
       "bbox": [
         16.999,
         -74.8253,
@@ -8005,7 +8005,7 @@
       "id": "central-america-honduras-map",
       "name": "Honduras (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/honduras.map",
-      "bytes": 80432095,
+      "bytes": 80580814,
       "bbox": [
         12.9694,
         -89.36,
@@ -8017,7 +8017,7 @@
       "id": "central-america-jamaica-map",
       "name": "Jamaica (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/jamaica.map",
-      "bytes": 38894429,
+      "bytes": 38982703,
       "bbox": [
         16.35,
         -78.85,
@@ -8041,7 +8041,7 @@
       "id": "central-america-panama-map",
       "name": "Panama (carte)",
       "url": "https://download.mapsforge.org/maps/v5/central-america/panama.map",
-      "bytes": 39031883,
+      "bytes": 39913465,
       "bbox": [
         6.644,
         -83.4646,
